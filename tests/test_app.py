@@ -40,3 +40,17 @@ def test_signup_rejects_when_activity_is_full():
 
     assert full_response.status_code == 400
     assert full_response.json()["detail"] == "Activity is full"
+
+
+def test_unregister_removes_existing_participant():
+    activity_name = "Programming Class"
+    email = "temp.unregister@mergington.edu"
+
+    signup_response = client.post(f"/activities/{activity_name}/signup?email={email}")
+    assert signup_response.status_code == 200
+
+    unregister_response = client.delete(f"/activities/{activity_name}/participants?email={email}")
+    assert unregister_response.status_code == 200
+
+    participants = client.get("/activities").json()[activity_name]["participants"]
+    assert email not in participants
